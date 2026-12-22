@@ -1,0 +1,42 @@
+name: 카드뉴스 주문
+description: 주제를 적으면 Claude가 카드뉴스 8장을 만들어 댓글로 답니다.
+title: "[카드뉴스] "
+labels: ["카드뉴스"]
+body:
+  - type: input
+    id: topic
+    attributes:
+      label: 주제
+      placeholder: "예: 깃허브 액션이 뭐야?"
+    validations:
+      required: true
+  - type: input
+    id: audience
+    attributes:
+      label: 누가 볼 카드인가요?
+      placeholder: "예: 코딩을 처음 배우는 대학생"
+  - type: dropdown
+    id: tone
+    attributes:
+      label: 말투
+      options:
+        - 쉽고 친근하게
+        - 차분하고 전문적으로
+        - 짧고 강하게
+      default: 0
+  - type: dropdown
+    id: theme
+    attributes:
+      label: 색상
+      options:
+        - 알아서 골라 주세요
+        - 파랑 (cobalt)
+        - 초록 (forest)
+        - 빨강 (tomato)
+        - 어두운 배경 (night)
+      default: 0
+  - type: textarea
+    id: notes
+    attributes:
+      label: 꼭 넣을 내용이나 참고 링크
+      description: 공개 레포지토리라 누구나 볼 수 있습니다. 개인정보나 비밀번호는 적지 마세요.

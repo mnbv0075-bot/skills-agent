@@ -1,0 +1,96 @@
+name: 카드뉴스 제작
+
+on:
+  issues:
+    types: [opened]
+  workflow_dispatch: # 이슈 없이 시험할 때. 결과는 실행 화면의 Artifacts에 나온다
+    inputs:
+      order:
+        description: 주문 내용 (주제, 독자, 말투 등)
+        required: true
+
+permissions:
+  contents: write # 완성 이미지를 card-news-output 브랜치에 올린다
+  issues: write
+
+jobs:
+  make:
+    # 공개 레포지토리이므로 소유자의 주문만 받는다.
+    if: |
+      github.actor == github.repository_owner && (
+        github.event_name == 'workflow_dispatch' ||
+        contains(github.event.issue.labels.*.name, '카드뉴스') ||
+        startsWith(github.event.issue.title, '[카드뉴스]')
+      )
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      ISSUE: ${{ github.event.issue.number }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - name: 접수 댓글
+        if: github.event_name == 'issues'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh issue comment "$ISSUE" -R "$GITHUB_REPOSITORY" --body "주문을 받았습니다. 자료조사부터 이미지 저장까지 마치면 여기에 카드를 올릴게요. [진행 상황]($RUN_URL)"
+
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      - name: Claude Code와 스킬 설치
+        run: |
+          WORK="$RUNNER_TEMP/order"
+          echo "WORK=$WORK" >> "$GITHUB_ENV"
+          npm install -g @anthropic-ai/claude-code@2.1.354
+          mkdir -p ~/.claude/skills ~/.claude/agents "$WORK"
+          cp -r skills/card-news ~/.claude/skills/
+          cp agents/card-researcher.md agents/card-fact-checker.md ~/.claude/agents/
+
+      - name: 카드뉴스 제작
+        shell: bash
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          TITLE: ${{ github.event.issue.title }}
+          ORDER: ${{ github.event.issue.body || inputs.order }}
+        run: |
+          cd "$WORK"
+          printf '%s\n\n%s\n' "$TITLE" "$ORDER" > order.md
+          render="node $HOME/.claude/skills/card-news/scripts/render.mjs"
+          prompt="card-news 스킬로 order.md의 주문대로 카드뉴스를 만들어줘.
+          오늘은 $(TZ=Asia/Seoul date +%F)이고, 카드 폴더는 $PWD/cards 야.
+          이미지 저장은 이 명령을 그대로 써: $render $PWD/cards
+          다른 셸 명령은 쓸 수 없고 질문에 답할 사람도 없으니 끝까지 진행해.
+          마지막 답은 이슈 댓글로 올라가니 핵심 메시지와 팩트체크로 고친 내용만 짧게 쓰고, 폴더 경로는 쓰지 마."
+          # 웹 내용을 사람 확인 없이 읽으므로 쓰기는 카드 폴더, 명령은 이미지 변환만 허용한다.
+          claude -p "$prompt" --permission-mode dontAsk --strict-mcp-config \
+            --allowedTools "Skill,Agent,WebSearch,WebFetch,Read(~/.claude/skills/card-news/**),Edit(./cards/**),Bash($render *)" |
+            tee report.md
+          for n in 1 2 3 4 5 6 7 8; do
+            [[ -s "cards/0$n.png" ]] || { echo "::error::0$n.png가 만들어지지 않았습니다."; exit 1; }
+          done
+
+      - uses: actions/upload-artifact@v6
+        id: artifact
+        if: always()
+        with:
+          name: card-news
+          path: ${{ runner.temp }}/order
+          if-no-files-found: ignore
+
+      - name: 이슈에 카드 올리기
+        if: github.event_name == 'issues'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ZIP_URL: ${{ steps.artifact.outputs.artifact-url }}
+        run: bash .github/scripts/publish-cards.sh
+
+      - name: 실패 알림
+        if: failure() && github.event_name == 'issues'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh issue comment "$ISSUE" -R "$GITHUB_REPOSITORY" --body "카드뉴스를 끝까지 만들지 못했습니다. [실행 기록]($RUN_URL)에서 원인을 확인해 주세요."

@@ -1,0 +1,53 @@
+/* 카드 한 장은 1080x1350px. 글꼴 @font-face는 render.mjs가 넣는다. */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { width: 1080px; font-family: "Pretendard", sans-serif; word-break: keep-all; overflow-wrap: anywhere; }
+main { counter-reset: card; --main: #1d3fe0; --on-main: #fff; --paper: #fff; --ink: #10162f; --sub: #525a78; --line: #d5daea; --mark: #ffd84a; }
+main[data-theme="forest"] { --main: #0f5c46; --paper: #f2f8f4; --ink: #0e2a22; --sub: #48635a; --line: #cbded4; --mark: #ffb86b; }
+main[data-theme="tomato"] { --main: #c9341f; --paper: #fff; --ink: #2a1512; --sub: #735550; --line: #eed8d3; --mark: #ffd87a; }
+main[data-theme="night"] { --main: #7ce0c3; --on-main: #10231d; --paper: #16181d; --ink: #f5f6f8; --sub: #b2b8c4; --line: #3a3f4a; --mark: #7ce0c3; }
+
+.card { counter-increment: card; position: relative; width: 1080px; height: 1350px; padding: 190px 88px 170px; overflow: hidden;
+  display: flex; flex-direction: column; justify-content: center; gap: 48px; background: var(--paper); color: var(--ink); }
+.card::before { content: counter(card) " / 8"; position: absolute; top: 80px; right: 88px; font-size: 30px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--sub); }
+.topic { position: absolute; top: 80px; left: 88px; font-size: 30px; font-weight: 700; color: var(--main); }
+.src { position: absolute; left: 88px; right: 88px; bottom: 76px; font-size: 26px; line-height: 1.4; color: var(--sub); }
+
+h1 { font-size: 112px; line-height: 1.16; font-weight: 800; letter-spacing: -0.035em; text-wrap: balance; }
+h2 { font-size: 84px; line-height: 1.24; font-weight: 800; letter-spacing: -0.03em; text-wrap: balance; }
+p, li { font-size: 44px; line-height: 1.55; font-weight: 500; letter-spacing: -0.015em; text-wrap: pretty; }
+p.lead { font-size: 50px; line-height: 1.5; }
+mark { background: linear-gradient(transparent 62%, var(--mark) 62%, var(--mark) 94%, transparent 94%); color: inherit; }
+main[data-theme="night"] mark { background: none; color: var(--mark); }
+
+/* 표지·마무리: 주색을 꽉 채운다 */
+.cover, .closing { background: var(--main); color: var(--on-main); }
+.cover { justify-content: flex-end; }
+.cover::before, .closing::before, .cover .topic, .closing .topic, .cover .src, .closing .src { color: var(--on-main); }
+.cover mark, .closing mark { background: none; color: var(--mark); }
+main[data-theme="night"] :is(.cover, .closing) mark { color: inherit; text-decoration: underline; text-decoration-thickness: 8px; text-underline-offset: 14px; }
+
+/* 큰 숫자 */
+.figure { font-size: 240px; line-height: 1; font-weight: 800; letter-spacing: -0.05em; color: var(--main); }
+.figure small { font-size: 88px; letter-spacing: -0.02em; }
+
+/* 비교 */
+.compare { display: grid; grid-template-columns: 1fr 1fr; border-top: 4px solid var(--ink); }
+.compare > div { padding: 40px 36px 0 0; }
+.compare > div + div { padding: 40px 0 0 36px; border-left: 2px solid var(--line); }
+.compare h3 { font-size: 46px; font-weight: 800; margin-bottom: 20px; color: var(--sub); }
+.compare > div + div h3 { color: var(--main); }
+.compare p { font-size: 40px; }
+
+/* 순서가 있는 단계 */
+.steps { list-style: none; counter-reset: step; }
+.steps li { counter-increment: step; display: grid; grid-template-columns: 92px 1fr; padding: 32px 0; border-top: 2px solid var(--line); }
+.steps li::before { content: counter(step); font-size: 56px; line-height: 1.15; font-weight: 800; color: var(--main); }
+
+/* 순서가 없는 목록 */
+.list { list-style: none; }
+.list li { padding: 32px 0; border-top: 2px solid var(--line); }
+.closing .list li { border-color: color-mix(in srgb, var(--on-main) 35%, transparent); }
+
+/* 그림: 인라인 SVG. 색은 currentColor와 var(--main), var(--mark), var(--line)을 쓴다 */
+.art { display: block; width: 100%; height: 420px; }
+.cover .art { height: 460px; }
