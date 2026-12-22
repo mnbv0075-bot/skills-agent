@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>오늘의 IT 뉴스 보고서 — {{DATE}}</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", sans-serif;
+    color: #1f2328; font-size: 10.5pt; line-height: 1.6; margin: 0;
+  }
+  header { border-bottom: 3px solid #1d4ed8; padding-bottom: 10px; margin-bottom: 18px; }
+  header h1 { font-size: 20pt; margin: 0 0 4px; color: #0f172a; }
+  header .meta { color: #64748b; font-size: 9.5pt; }
+  .summary {
+    background: #eff6ff; border-left: 4px solid #1d4ed8;
+    padding: 10px 14px; margin-bottom: 20px; break-inside: avoid;
+  }
+  .summary h2 { margin: 0 0 6px; font-size: 12.5pt; color: #1d4ed8; border: 0; padding: 0; }
+  .summary ol { margin: 0; padding-left: 20px; }
+  h2 {
+    font-size: 15pt; color: #0f172a; margin: 26px 0 10px;
+    padding-bottom: 4px; border-bottom: 1px solid #cbd5e1;
+  }
+  h2.region { break-before: page; }
+  h2.region.first { break-before: auto; }
+  h3 { font-size: 12pt; color: #1d4ed8; margin: 18px 0 8px; break-after: avoid; }
+  .article {
+    border: 1px solid #e2e8f0; border-radius: 6px;
+    padding: 9px 12px; margin-bottom: 9px; break-inside: avoid;
+  }
+  .article h4 { margin: 0 0 5px; font-size: 11pt; color: #0f172a; }
+  .article p { margin: 2px 0; }
+  .label { font-weight: 700; color: #334155; }
+  .source { font-size: 9pt; color: #64748b; word-break: break-all; }
+  .source a { color: #2563eb; text-decoration: none; }
+  .empty { color: #94a3b8; font-style: italic; }
+  .insight {
+    background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px;
+    padding: 12px 14px; break-inside: avoid;
+  }
+  footer { margin-top: 22px; color: #94a3b8; font-size: 8.5pt; text-align: right; }
+</style>
+</head>
+<body>
+<header>
+  <h1>📰 오늘의 IT 뉴스 보고서</h1>
+  <div class="meta">{{DATE}} · 국내 / 해외 IT 동향</div>
+</header>
+
+<section class="summary">
+  <h2>🔑 오늘의 핵심 3줄</h2>
+  <ol>
+    <li>…</li>
+  </ol>
+</section>
+
+<h2 class="region first">🏠 국내 IT 뉴스</h2>
+<h3>🤖 AI / 인공지능</h3>
+<div class="article">
+  <h4>1. 기사 제목</h4>
+  <p><span class="label">요약</span> 2~3문장</p>
+  <p><span class="label">의미</span> 한 문장</p>
+  <p class="source">출처: <a href="URL">매체명</a></p>
+</div>
+<!-- 🏢 빅테크·기업 / 💾 반도체·하드웨어 / 🔐 보안·정책·스타트업 도 같은 구조. 기사가 없으면 <p class="empty">오늘은 주요 소식이 없습니다</p> -->
+
+<h2 class="region">🌍 해외 IT 뉴스</h2>
+<!-- 국내와 같은 4개 분야 구조 -->
+
+<h2>💡 오늘의 인사이트</h2>
+<div class="insight"><p>…</p></div>
+
+<footer>수집 시각: {{TIME}} · 기사 수: N건 · 수집처: …</footer>
+</body>
+</html>
