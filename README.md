@@ -31,3 +31,9 @@ Copy-Item -Force agents\* "$env:USERPROFILE\.claude\agents\"
 `main`에 푸시할 때 `skills/`나 `agents/`가 바뀌었으면 GitHub Actions가 Claude로 검토합니다. 결과는 **Actions** 탭의 실행 요약에 나옵니다. 파일은 수정하지 않습니다.
 
 레포지토리 시크릿에 `CLAUDE_CODE_OAUTH_TOKEN`(`claude setup-token`으로 발급) 또는 `ANTHROPIC_API_KEY` 중 하나가 필요합니다. 검토 기준은 [.github/review-prompt.md](.github/review-prompt.md)에 있습니다.
+
+## 이슈에서 Claude 부르기
+
+레포지토리 소유자가 이슈나 댓글에 `@claude`를 붙여 요청하면 Claude가 댓글로 답하거나 별도 브랜치에서 파일을 고칩니다. 고친 내용은 확인한 뒤 `main`에 합치세요. 다른 사람이 부르면 실행되지 않습니다.
+
+`CLAUDE_CODE_OAUTH_TOKEN` 시크릿과 [Claude GitHub 앱](https://github.com/apps/claude) 설치가 필요합니다.
