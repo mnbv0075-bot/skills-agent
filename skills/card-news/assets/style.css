@@ -9,6 +9,7 @@ main[data-theme="night"] { --main: #7ce0c3; --on-main: #10231d; --paper: #16181d
 .card { counter-increment: card; position: relative; width: 1080px; height: 1350px; padding: 190px 88px 170px; overflow: hidden;
   display: flex; flex-direction: column; justify-content: center; gap: 48px; background: var(--paper); color: var(--ink); }
 .card::before { content: counter(card) " / 8"; position: absolute; top: 80px; right: 88px; font-size: 30px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--sub); }
+.card > * { flex-shrink: 0; }
 .topic { position: absolute; top: 80px; left: 88px; font-size: 30px; font-weight: 700; color: var(--main); }
 .src { position: absolute; left: 88px; right: 88px; bottom: 76px; font-size: 26px; line-height: 1.4; color: var(--sub); }
 
@@ -47,6 +48,8 @@ main[data-theme="night"] :is(.cover, .closing) mark { color: inherit; text-decor
 .list { list-style: none; }
 .list li { padding: 32px 0; border-top: 2px solid var(--line); }
 .closing .list li { border-color: color-mix(in srgb, var(--on-main) 35%, transparent); }
+
+:is(.cover, .closing) :is(.figure, .compare h3, .compare > div + div h3), :is(.cover, .closing) .steps li::before { color: var(--on-main); }
 
 /* 그림: 인라인 SVG. 색은 currentColor와 var(--main), var(--mark), var(--line)을 쓴다 */
 .art { display: block; width: 100%; height: 420px; }

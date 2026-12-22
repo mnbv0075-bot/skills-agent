@@ -1,6 +1,6 @@
 // cards.html의 카드 8장을 1080x1350 PNG로 저장한다. 외부 패키지가 필요 없다(Node 22 이상, Chrome 또는 Edge).
 // 사용법: node render.mjs <카드 폴더>
-// 문제가 있으면 카드 번호와 이유를 출력하고 종료 코드 1로 끝난다.
+// 문제가 있으면 이미지를 저장하지 않고 카드 번호와 이유를 출력한 뒤 종료 코드 1로 끝난다.
 import { spawn } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -11,6 +11,8 @@ const W = 1080, H = 1350, COUNT = 8, SAFE = 60, MIN_FONT = 26;
 const dir = resolve(process.argv[2] ?? "");
 const source = join(dir, "cards.html");
 if (!process.argv[2] || !existsSync(source)) fail(`cards.html을 찾지 못했습니다: ${source}`);
+// 실패했을 때 이전 이미지가 완성본처럼 남지 않게 먼저 지운다.
+for (let n = 1; n <= COUNT; n++) rmSync(join(dir, `0${n}.png`), { force: true });
 
 const env = process.env;
 const browserPath = [
@@ -59,7 +61,7 @@ try {
   if (exceptionDetails) throw new Error(exceptionDetails.exception?.description ?? exceptionDetails.text);
   problems = result.value;
 
-  for (let i = 0; i < COUNT; i++) {
+  for (let i = 0; !problems.length && i < COUNT; i++) {
     const { data } = await cdp("Page.captureScreenshot",
       { format: "png", captureBeyondViewport: true, clip: { x: 0, y: i * H, width: W, height: H, scale: 1 } });
     writeFileSync(join(dir, `${String(i + 1).padStart(2, "0")}.png`), Buffer.from(data, "base64"));
@@ -69,7 +71,7 @@ try {
   problems.push(`변환 실패: ${error.message}`);
 } finally {
   clearTimeout(timer);
-  if (browser.exitCode === null) {
+  if (browser.exitCode === null && browser.signalCode === null) {
     const exited = new Promise((r) => browser.once("exit", r));
     browser.kill();
     await exited;
